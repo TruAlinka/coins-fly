@@ -1,1 +1,116 @@
-<iframe src="https://trualinka.github.io/coin-editor/coins.html?object=https://example.com/treasure.png&coins=20" width="100%" height="600" frameborder="0" style="border: none; border-radius: 10px;"></iframe>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Виджет монет/звезд с поддержкой мобильных</title>
+  <style>
+    body, html {
+      margin: 0; padding: 0; overflow: hidden; background: transparent;
+      width: 100vw; height: 100vh; position: relative; user-select: none;
+      -webkit-tap-highlight-color: transparent; /* Убирает выделение при тапах в Safari */
+    }
+    #container {
+      position: relative;
+      width: 100%; height: 100%;
+      touch-action: manipulation; /* Улучшает реакцию на касания */
+    }
+    .coin {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px gold);
+      transition: filter 0.3s;
+      will-change: left, top; /* для более плавной анимации */
+    }
+    .glow {
+      filter: drop-shadow(0 0 10px gold);
+    }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const coinUrl = urlParams.get('img') || 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Gold_Star.svg/1024px-Gold_Star.svg.png';
+    const startCount = parseInt(urlParams.get('count')) || 5;
+
+    const container = document.getElementById('container');
+    let coins = [];
+
+    function createCoin(x, y) {
+      const img = document.createElement('img');
+      img.src = coinUrl;
+      img.classList.add('coin', 'glow');
+      img.style.left = x + 'px';
+      img.style.top = y + 'px';
+      container.appendChild(img);
+      return img;
+    }
+
+    function initCoins() {
+      coins = [];
+      const spacing = 50;
+      const startX = (container.clientWidth - (startCount - 1) * spacing) / 2;
+      const y = container.clientHeight - 60;
+      for (let i = 0; i < startCount; i++) {
+        const x = startX + i * spacing;
+        const coinEl = createCoin(x, y);
+        coins.push({el: coinEl, x, y});
+      }
+    }
+
+    function flyCoin(coinObj, cx, cy) {
+      return new Promise((resolve) => {
+        const el = coinObj.el;
+        el.style.transition = 'all 0.8s ease-in-out';
+        el.style.zIndex = 1000;
+
+        // Центр монеты в точку касания/клика
+        const offsetX = 20;
+        const offsetY = 20;
+
+        // Запускаем анимацию
+        requestAnimationFrame(() => {
+          el.style.left = (cx - offsetX) + 'px';
+          el.style.top = (cy - offsetY) + 'px';
+          el.style.filter = 'drop-shadow(0 0 20px orange)';
+        });
+
+        setTimeout(() => {
+          el.remove();
+          resolve();
+        }, 800);
+      });
+    }
+
+    async function handleInteraction(clientX, clientY) {
+      if (coins.length === 0) return;
+      const coin = coins.pop();
+      await flyCoin(coin, clientX, clientY);
+    }
+
+    // Обработка клика мыши
+    container.addEventListener('click', e => {
+      handleInteraction(e.clientX, e.clientY);
+    });
+
+    // Обработка касания (touchstart — срабатывает при начале касания)
+    container.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        handleInteraction(touch.clientX, touch.clientY);
+        e.preventDefault(); // предотвращаем скролл при касании внутри виджета
+      }
+    }, {passive: false});
+
+    window.addEventListener('resize', () => {
+      container.innerHTML = '';
+      initCoins();
+    });
+
+    initCoins();
+  </script>
+</body>
+</html>

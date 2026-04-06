@@ -2,358 +2,515 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>Редактор виджета монет</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Виджет монет — Редактор</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
+    }
+
+    /* ===== РЕЖИМ РЕДАКТОРА ===== */
+    .editor-wrap {
+      max-width: 900px;
+      margin: 0 auto;
       padding: 20px;
     }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 30px;
-    }
-    @media (max-width: 900px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
-    .panel {
-      background: white;
-      border-radius: 12px;
-      padding: 30px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-    }
-    h1 {
-      font-size: 28px;
+
+    .editor-header {
+      text-align: center;
+      color: white;
       margin-bottom: 30px;
-      color: #333;
     }
-    h2 {
-      font-size: 18px;
+    .editor-header h1 { font-size: 32px; margin-bottom: 5px; }
+    .editor-header p { opacity: 0.8; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
       margin-bottom: 20px;
-      color: #555;
-      border-bottom: 2px solid #667eea;
-      padding-bottom: 10px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
     }
+
+    .card h2 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+    }
+
     .form-group {
       margin-bottom: 20px;
     }
-    label {
+    .form-group label {
       display: block;
-      margin-bottom: 8px;
       font-weight: 600;
       color: #333;
+      margin-bottom: 8px;
       font-size: 14px;
     }
-    input[type="text"],
-    input[type="number"],
-    input[type="file"] {
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="color"] {
       width: 100%;
       padding: 12px;
       border: 2px solid #e0e0e0;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 14px;
       transition: border-color 0.3s;
     }
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    input[type="file"]:focus {
+    .form-group input:focus {
       outline: none;
       border-color: #667eea;
     }
-    .button-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 20px;
+    .form-group small {
+      display: block;
+      margin-top: 5px;
+      color: #999;
+      font-size: 12px;
     }
-    button {
-      flex: 1;
-      padding: 12px 20px;
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    .preview-box {
+      background: #1a1a2e;
+      border-radius: 12px;
+      height: 250px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .preview-label {
+      position: absolute;
+      top: 8px; left: 12px;
+      color: rgba(255,255,255,0.3);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
       border: none;
-      border-radius: 6px;
-      font-size: 14px;
+      border-radius: 8px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.3s;
+      text-align: center;
     }
     .btn-primary {
       background: #667eea;
       color: white;
+      width: 100%;
     }
     .btn-primary:hover {
       background: #5568d3;
       transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 5px 20px rgba(102,126,234,0.4);
     }
-    .btn-secondary {
-      background: #f0f0f0;
-      color: #333;
-    }
-    .btn-secondary:hover {
-      background: #e0e0e0;
-    }
-    .preview-container {
-      background: #f9f9f9;
-      border: 2px dashed #ddd;
-      border-radius: 8px;
-      padding: 20px;
-      margin-top: 20px;
-      min-height: 300px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .preview-label {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      font-size: 12px;
-      color: #999;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    iframe {
-      width: 100%;
-      height: 300px;
-      border: none;
-      border-radius: 6px;
-    }
-    .code-block {
-      background: #f5f5f5;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      padding: 15px;
-      margin-top: 15px;
-      font-family: 'Courier New', monospace;
-      font-size: 12px;
-      overflow-x: auto;
-      word-break: break-all;
-      color: #333;
-      max-height: 150px;
-      overflow-y: auto;
-    }
-    .copy-btn {
-      width: 100%;
-      margin-top: 10px;
+    .btn-green {
       background: #4caf50;
       color: white;
-      padding: 10px;
-      border: none;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .btn-green:hover { background: #45a049; }
+    .btn-green.copied { background: #2196f3; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .btn-small {
+      padding: 10px 16px;
+      font-size: 13px;
       border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.3s;
     }
-    .copy-btn:hover {
-      background: #45a049;
-      transform: translateY(-2px);
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #667eea;
+      color: #667eea;
     }
-    .copy-btn.copied {
-      background: #2196f3;
+    .btn-outline:hover {
+      background: #667eea;
+      color: white;
     }
-    .info-box {
-      background: #e3f2fd;
-      border-left: 4px solid #2196f3;
+
+    .code-block {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      border-radius: 8px;
       padding: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      word-break: break-all;
+      line-height: 1.6;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .info {
+      background: #e8f4fd;
+      border-left: 4px solid #2196f3;
+      padding: 12px 15px;
       border-radius: 4px;
-      margin-top: 20px;
       font-size: 13px;
       color: #1565c0;
       line-height: 1.6;
+      margin-top: 15px;
     }
-    .preview-icon {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: #f0f0f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      margin-bottom: 10px;
-    }
-    .preview-icon img {
+
+    .counter-display {
+      text-align: center;
+      padding: 10px;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      pointer-events: none;
+      position: absolute;
+      bottom: 8px;
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+      z-index: 10;
+    }
+
+    /* ===== РЕЖИМ ВИДЖЕТА (полноэкранный) ===== */
+    .widget-mode {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .widget-mode .coin {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px gold);
+      will-change: left, top, opacity;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Левая панель: редактор -->
-    <div class="panel">
-      <h1>⚙️ Редактор виджета</h1>
 
-      <div class="form-group">
-        <label>URL виджета (обязательно)</label>
-        <input type="text" id="widgetUrl" placeholder="https://example.com/coins-widget.html" value="https://example.com/coins-widget.html" />
-        <div class="info-box">
-          Укажи адрес, где размещён файл coins-widget.html
-        </div>
-      </div>
+<div id="app"></div>
 
-      <h2>Иконка монеты/звезды</h2>
+<script>
+  // ======= Определяем режим =======
+  const params = new URLSearchParams(window.location.search);
+  const isWidgetMode = params.has('widget');
 
-      <div class="form-group">
-        <label>URL изображения</label>
-        <input type="text" id="imageUrl" placeholder="https://example.com/coin.png" />
-      </div>
+  if (isWidgetMode) {
+    initWidget();
+  } else {
+    initEditor();
+  }
 
-      <div class="form-group">
-        <label>Или загрузи файл</label>
-        <input type="file" id="imageFile" accept="image/*" />
-        <div class="info-box" style="margin-top: 10px;">
-          Если загрузишь файл, он будет преобразован в Data URL (работает только для превью)
-        </div>
-      </div>
+  // ============================================
+  //  РЕЖИМ ВИДЖЕТА
+  // ============================================
+  function initWidget() {
+    const imgUrl = params.get('img') || 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Gold_Star.svg/1024px-Gold_Star.svg.png';
+    const count = parseInt(params.get('count')) || 5;
+    const size = parseInt(params.get('size')) || 40;
+    const bg = params.get('bg') || 'transparent';
 
-      <h2>Параметры</h2>
+    document.body.style.background = bg;
 
-      <div class="form-group">
-        <label>Количество монет</label>
-        <input type="number" id="coinCount" value="5" min="1" max="20" />
-      </div>
+    const app = document.getElementById('app');
+    app.className = 'widget-mode';
+    app.style.background = bg;
 
-      <div class="button-group">
-        <button class="btn-primary" onclick="updatePreview()">Обновить превью</button>
-        <button class="btn-secondary" onclick="resetForm()">Сброс</button>
-      </div>
+    let coins = [];
 
-      <div class="info-box" style="margin-top: 20px;">
-        <strong>💡 Совет:</strong> Для постоянного использования загрузи изображение на хостинг (imgur, GitHub и т.п.) и используй прямую ссылку на него.
-      </div>
-    </div>
-
-    <!-- Правая панель: превью и код -->
-    <div class="panel">
-      <h1>👁️ Превью и код</h1>
-
-      <h2>Превью виджета</h2>
-      <div class="preview-container">
-        <div class="preview-label">Превью</div>
-        <div id="previewContent" style="text-align: center; color: #999;">
-          <div class="preview-icon">⚙️</div>
-          <p>Нажми "Обновить превью"</p>
-        </div>
-      </div>
-
-      <h2 style="margin-top: 30px;">Код для Genially</h2>
-      <p style="font-size: 13px; color: #666; margin-bottom: 10px;">
-        Скопируй этот код и вставь в Genially через "Embed code":
-      </p>
-      <div class="code-block" id="iframeCode">
-        &lt;iframe src="..." width="100%" height="300" frameborder="0" scrolling="no"&gt;&lt;/iframe&gt;
-      </div>
-      <button class="copy-btn" onclick="copyCode()">📋 Копировать код</button>
-
-      <div class="info-box" style="margin-top: 20px;">
-        <strong>📌 Как вставить в Genially:</strong><br/>
-        1. Открой редактор Genially<br/>
-        2. Нажми "Insert" → "Embed code"<br/>
-        3. Вставь скопированный код<br/>
-        4. Отрегулируй размер по необходимости
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let currentImageUrl = '';
-
-    function updatePreview() {
-      const widgetUrl = document.getElementById('widgetUrl').value.trim();
-      const imageUrl = document.getElementById('imageUrl').value.trim();
-      const coinCount = document.getElementById('coinCount').value;
-
-      if (!widgetUrl) {
-        alert('Укажи URL виджета!');
-        return;
-      }
-
-      // Формируем URL с параметрами
-      let finalUrl = widgetUrl;
-      const params = new URLSearchParams();
-
-      if (imageUrl) {
-        params.append('img', imageUrl);
-        currentImageUrl = imageUrl;
-      }
-      if (coinCount) {
-        params.append('count', coinCount);
-      }
-
-      if (params.toString()) {
-        finalUrl += '?' + params.toString();
-      }
-
-      // Обновляем превью
-      const previewContent = document.getElementById('previewContent');
-      previewContent.innerHTML = `<iframe src="${finalUrl}"></iframe>`;
-
-      // Обновляем код
-      const iframeCode = document.getElementById('iframeCode');
-      const code = `&lt;iframe src="${finalUrl}" width="100%" height="300" frameborder="0" scrolling="no"&gt;&lt;/iframe&gt;`;
-      iframeCode.textContent = code;
+    function createCoin(x, y) {
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.className = 'coin';
+      img.style.width = size + 'px';
+      img.style.height = size + 'px';
+      img.style.left = x + 'px';
+      img.style.top = y + 'px';
+      app.appendChild(img);
+      return img;
     }
 
-    function copyCode() {
-      const iframeCode = document.getElementById('iframeCode');
-      const text = iframeCode.textContent;
+    function layoutCoins() {
+      app.innerHTML = '';
+      coins = [];
+      const spacing = size + 15;
+      const totalWidth = (count - 1) * spacing;
+      const startX = (window.innerWidth - totalWidth) / 2;
+      const y = window.innerHeight - size - 20;
+      for (let i = 0; i < count; i++) {
+        const x = startX + i * spacing;
+        const el = createCoin(x, y);
+        coins.push({ el, x, y });
+      }
+    }
 
-      // Преобразуем HTML-сущности обратно в символы
-      const textarea = document.createElement('textarea');
-      textarea.innerHTML = text;
-      const finalText = textarea.value;
+    function flyCoin(coin, cx, cy) {
+      const el = coin.el;
+      el.style.transition = 'all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      el.style.zIndex = 1000;
+      requestAnimationFrame(() => {
+        el.style.left = (cx - size / 2) + 'px';
+        el.style.top = (cy - size / 2) + 'px';
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.3)';
+      });
+      setTimeout(() => el.remove(), 700);
+    }
 
-      navigator.clipboard.writeText(finalText).then(() => {
-        const btn = event.target;
+    function handleTap(cx, cy) {
+      if (coins.length === 0) return;
+      const coin = coins.pop();
+      flyCoin(coin, cx, cy);
+    }
+
+    app.addEventListener('click', e => handleTap(e.clientX, e.clientY));
+    app.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        handleTap(t.clientX, t.clientY);
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener('resize', layoutCoins);
+    layoutCoins();
+  }
+
+  // ============================================
+  //  РЕЖИМ РЕДАКТОРА
+  // ============================================
+  function initEditor() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+      <div class="editor-wrap">
+        <div class="editor-header">
+          <h1>✨ Виджет монет</h1>
+          <p>Настрой виджет и получи код для Genially</p>
+        </div>
+
+        <div class="card">
+          <h2>🖼 Иконка</h2>
+          <div class="form-group">
+            <label>URL изображения</label>
+            <input type="text" id="imgUrl" placeholder="https://example.com/coin.png" />
+            <small>Оставь пустым для звезды по умолчанию. Поддерживаются PNG, SVG, GIF</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>⚙️ Параметры</h2>
+          <div class="row">
+            <div class="form-group">
+              <label>Количество</label>
+              <input type="number" id="coinCount" value="5" min="1" max="30" />
+            </div>
+            <div class="form-group">
+              <label>Размер (px)</label>
+              <input type="number" id="coinSize" value="40" min="16" max="120" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Цвет фона виджета</label>
+            <input type="text" id="bgColor" value="transparent" placeholder="transparent, #1a1a2e, и т.д." />
+            <small>transparent = прозрачный фон</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>👁 Превью</h2>
+          <p style="font-size:13px;color:#666;margin-bottom:10px;">Кликай/тапай по превью — монеты улетят!</p>
+          <div class="preview-box" id="previewBox">
+            <span class="preview-label">Превью</span>
+            <span class="counter-display" id="counterDisplay"></span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-small" onclick="refreshPreview()">🔄 Обновить</button>
+            <button class="btn btn-outline btn-small" onclick="resetPreview()">➕ Вернуть монеты</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 Код для Genially</h2>
+          <p style="font-size:13px;color:#666;margin-bottom:10px;">
+            Скопируй и вставь в Genially → Insert → Embed code
+          </p>
+          <div class="code-block" id="codeBlock">Нажми "Обновить" в превью</div>
+          <button class="btn btn-green" onclick="copyCode()">📋 Копировать код</button>
+          <div class="info">
+            <strong>Как вставить:</strong><br/>
+            1. Открой Genially → нажми «/» или «Insert»<br/>
+            2. Выбери «Others» → «External content»<br/>
+            3. Вставь скопированный код<br/>
+            4. Растяни блок до нужного размера
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Превью внутри редактора
+    let previewCoins = [];
+    const previewBox = document.getElementById('previewBox');
+
+    function getSettings() {
+      return {
+        img: document.getElementById('imgUrl').value.trim() || 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Gold_Star.svg/1024px-Gold_Star.svg.png',
+        count: parseInt(document.getElementById('coinCount').value) || 5,
+        size: parseInt(document.getElementById('coinSize').value) || 40,
+        bg: document.getElementById('bgColor').value.trim() || 'transparent'
+      };
+    }
+
+    function buildWidgetUrl() {
+      const s = getSettings();
+      const base = window.location.origin + window.location.pathname;
+      const p = new URLSearchParams();
+      p.set('widget', '1');
+      if (document.getElementById('imgUrl').value.trim()) p.set('img', s.img);
+      p.set('count', s.count);
+      p.set('size', s.size);
+      if (s.bg !== 'transparent') p.set('bg', s.bg);
+      return base + '?' + p.toString();
+    }
+
+    function updateCode() {
+      const url = buildWidgetUrl();
+      const iframe = `<iframe src="${url}" width="100%" height="300" frameborder="0" scrolling="no" allowtransparency="true"></iframe>`;
+      document.getElementById('codeBlock').textContent = iframe;
+    }
+
+    window.refreshPreview = function () {
+      renderPreviewCoins();
+      updateCode();
+    };
+
+    window.resetPreview = function () {
+      renderPreviewCoins();
+    };
+
+    function renderPreviewCoins() {
+      // Удаляем старые
+      previewCoins.forEach(c => c.el.remove());
+      previewCoins = [];
+
+      const s = getSettings();
+      previewBox.style.background = s.bg === 'transparent' ? '#1a1a2e' : s.bg;
+
+      const boxW = previewBox.clientWidth;
+      const boxH = previewBox.clientHeight;
+      const spacing = s.size + 12;
+      const totalW = (s.count - 1) * spacing;
+      const startX = (boxW - totalW) / 2;
+      const y = boxH - s.size - 15;
+
+      for (let i = 0; i < s.count; i++) {
+        const img = document.createElement('img');
+        img.src = s.img;
+        img.style.position = 'absolute';
+        img.style.width = s.size + 'px';
+        img.style.height = s.size + 'px';
+        img.style.left = (startX + i * spacing) + 'px';
+        img.style.top = y + 'px';
+        img.style.pointerEvents = 'none';
+        img.style.filter = 'drop-shadow(0 0 6px gold)';
+        img.style.willChange = 'left, top, opacity';
+        previewBox.appendChild(img);
+        previewCoins.push({ el: img });
+      }
+
+      updateCounter();
+    }
+
+    function updateCounter() {
+      document.getElementById('counterDisplay').textContent = `Осталось: ${previewCoins.length}`;
+    }
+
+    function flyPreviewCoin(coin, cx, cy, s) {
+      const el = coin.el;
+      el.style.transition = 'all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      el.style.zIndex = 1000;
+      requestAnimationFrame(() => {
+        el.style.left = (cx - s.size / 2) + 'px';
+        el.style.top = (cy - s.size / 2) + 'px';
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.3)';
+      });
+      setTimeout(() => {
+        el.remove();
+        updateCounter();
+      }, 700);
+    }
+
+    function handlePreviewTap(cx, cy) {
+      if (previewCoins.length === 0) return;
+      const s = getSettings();
+      // cx, cy нужно перевести в координаты относительно previewBox
+      const rect = previewBox.getBoundingClientRect();
+      const localX = cx - rect.left;
+      const localY = cy - rect.top;
+      const coin = previewCoins.pop();
+      flyPreviewCoin(coin, localX, localY, s);
+    }
+
+    previewBox.addEventListener('click', e => handlePreviewTap(e.clientX, e.clientY));
+    previewBox.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        handlePreviewTap(t.clientX, t.clientY);
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.copyCode = function () {
+      const code = document.getElementById('codeBlock').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.querySelector('.btn-green');
         btn.textContent = '✅ Скопировано!';
         btn.classList.add('copied');
         setTimeout(() => {
           btn.textContent = '📋 Копировать код';
           btn.classList.remove('copied');
         }, 2000);
-      }).catch(() => {
-        alert('Ошибка при копировании. Скопируй вручную.');
       });
-    }
+    };
 
-    function resetForm() {
-      document.getElementById('widgetUrl').value = 'https://example.com/coins-widget.html';
-      document.getElementById('imageUrl').value = '';
-      document.getElementById('imageFile').value = '';
-      document.getElementById('coinCount').value = '5';
-      currentImageUrl = '';
-      document.getElementById('previewContent').innerHTML = '<div class="preview-icon">⚙️</div><p>Нажми "Обновить превью"</p>';
-      document.getElementById('iframeCode').textContent = '&lt;iframe src="..." width="100%" height="300" frameborder="0" scrolling="no"&gt;&lt;/iframe&gt;';
-    }
-
-    // Обработка загрузки файла
-    document.getElementById('imageFile').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          document.getElementById('imageUrl').value = event.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
+    // Автообновление при изменении полей
+    ['imgUrl', 'coinCount', 'coinSize', 'bgColor'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        refreshPreview();
+      });
     });
 
-    // Обновляем превью при изменении количества монет
-    document.getElementById('coinCount').addEventListener('change', updatePreview);
-  </script>
+    // Первичная отрисовка
+    setTimeout(refreshPreview, 100);
+  }
+</script>
+
 </body>
 </html>
